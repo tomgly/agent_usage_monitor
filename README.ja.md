@@ -24,7 +24,7 @@ Claude Code と OpenAI Codex の使用量を表示するデスクトップモニ
 git clone https://github.com/YOUR_NAME/agent-usage-monitor
 cd agent-usage-monitor
 pip install -r requirements.txt
-````
+```
 
 ## 起動
 
