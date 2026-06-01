@@ -14,6 +14,8 @@ class UsageLimit:
     used_percent: int | None
     remaining_percent: int | None
     reset_at: datetime | None
+    reset_label: str | None
+    reset_timezone: str | None
     reset_kind: ResetKind
 
 
