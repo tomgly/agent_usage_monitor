@@ -4,6 +4,8 @@ from datetime import datetime
 
 from agent_usage_monitor.models.usage import ProviderUsage, UsageLimit
 from agent_usage_monitor.providers.base import BaseProvider
+from agent_usage_monitor.providers.codex_api import fetch_codex_usage
+from agent_usage_monitor.providers.codex_sessions import fetch_codex_session_usage
 
 
 class CodexProvider(BaseProvider):
@@ -21,28 +23,25 @@ class CodexProvider(BaseProvider):
         )
 
     def _fetch_usage(self) -> dict:
-        return {
-            "source": "codex",
-            "limits": [],
-        }
+        try:
+            data = fetch_codex_usage()
+            if data.get("limits"):
+                return data
+        except Exception:
+            pass
+
+        return fetch_codex_session_usage()
 
     def _to_limits(self, data: dict) -> list[UsageLimit]:
-        limits = []
-
-        for item in data.get("limits", []):
-            used = item.get("used_percent")
-            remaining = None if used is None else 100 - used
-
-            limits.append(
-                UsageLimit(
-                    label=item["label"],
-                    used_percent=used,
-                    remaining_percent=remaining,
-                    reset_at=item.get("reset_at"),
-                    reset_label=item.get("reset_label"),
-                    reset_timezone=item.get("reset_timezone"),
-                    reset_kind=item["reset_kind"],
-                )
+        return [
+            UsageLimit(
+                label=item["label"],
+                used_percent=item["used_percent"],
+                remaining_percent=100 - item["used_percent"],
+                reset_at=item.get("reset_at"),
+                reset_label=item.get("reset_label"),
+                reset_timezone=item.get("reset_timezone"),
+                reset_kind=item["reset_kind"],
             )
-
-        return limits
+            for item in data.get("limits", [])
+        ]
